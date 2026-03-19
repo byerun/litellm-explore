@@ -31,6 +31,10 @@ All flags below override the script defaults.
 
 `--out-json` : Where to write the validated transcription JSON (default: `./idp-last-response.json` next to the script).
 
+`--fill-missing-notes` : If the model omits the optional `notes` field, set it to a deterministic value so the saved JSON always includes `notes` (useful for exercising the field).
+
+The prompt asks the model to include optional `notes` (e.g. uncertainty or observations). If the response omits or leaves `notes` empty, the script prints a warning to stderr but does not fail; use `--fill-missing-notes` to auto-fill and ensure the output JSON has a `notes` key.
+
 Text comparison is done after normalization (trimming and collapsing whitespace).
 
 Exit code is `0` on match, `1` on mismatch or API/schema errors, and `2` on missing `GEMINI_API_KEY` or missing input files.

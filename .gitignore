@@ -14,6 +14,9 @@ __pycache__/
 dist/
 build/
 
+# IDP output (local run artifact)
+idp-last-response.json
+
 # Environment / secrets
 .env
 .env.local

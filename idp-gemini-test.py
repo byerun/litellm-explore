@@ -34,6 +34,7 @@ Respond with a JSON object that has exactly these keys:
 - "transcription": the full extracted text as a single string.
 - "confidence_score": a number between 0.0 and 1.0 for how confident you are in the transcription.
 - "confidence_label": one of "low", "medium", or "high".
+- "notes": optional brief note (e.g. any uncertainty or observation); include it when helpful.
 Return only valid JSON, no markdown or extra text.'''
 
 
@@ -59,6 +60,11 @@ def main():
         type=Path,
         default=SCRIPT_DIR / 'idp-last-response.json',
         help='Write validated transcription JSON to this file',
+    )
+    parser.add_argument(
+        '--fill-missing-notes',
+        action='store_true',
+        help='If the model omits notes, set notes to a deterministic value (for exercising the field)',
     )
     args = parser.parse_args()
 
@@ -122,8 +128,19 @@ def main():
         'model': args.model,
         'configuration': ', '.join(config_parts),
     }
-    if 'notes' in raw and raw['notes']:
-        payload['notes'] = raw['notes']
+    if 'notes' in raw and raw['notes'] and str(raw['notes']).strip():
+        payload['notes'] = raw['notes'].strip() if isinstance(raw['notes'], str) else raw['notes']
+    else:
+        if args.fill_missing_notes:
+            payload['notes'] = (
+                f'Auto-filled (confidence: {payload["confidence_label"]}, '
+                f'score: {payload["confidence_score"]})'
+            )
+        else:
+            print(
+                'Warning: model response omitted or left empty the optional "notes" field.',
+                file=sys.stderr,
+            )
 
     schema = load_schema()
     try:
