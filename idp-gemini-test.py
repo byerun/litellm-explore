@@ -1,0 +1,125 @@
+#!/usr/bin/env python3
+"""
+IDP test: extract text from a PDF via LiteLLM (Gemini) and verify against expected text.
+Uses GEMINI_API_KEY from the environment. Output must conform to transcription.schema.json.
+"""
+
+import argparse
+import base64
+import json
+import os
+import re
+import sys
+from pathlib import Path
+
+import jsonschema
+from litellm import completion
+
+# Paths relative to script directory
+SCRIPT_DIR = Path(__file__).resolve().parent
+SCHEMA_PATH = SCRIPT_DIR / 'transcription.schema.json'
+DEFAULT_PDF = SCRIPT_DIR / 'test-1.pdf'
+DEFAULT_EXPECTED = SCRIPT_DIR / 'test-1.txt'
+DEFAULT_MODEL = 'gemini/gemini-2.5-flash'
+
+IDP_PROMPT = '''Extract all text from this document exactly as it appears (transcription). Do not add or rephrase.
+Respond with a JSON object that has exactly these keys:
+- "transcription": the full extracted text as a single string.
+- "confidence_score": a number between 0.0 and 1.0 for how confident you are in the transcription.
+- "confidence_label": one of "low", "medium", or "high".
+Return only valid JSON, no markdown or extra text.'''
+
+
+def load_schema():
+    with open(SCHEMA_PATH, encoding='utf-8') as f:
+        return json.load(f)
+
+
+def normalize_text(s):
+    s = s.strip()
+    s = re.sub(r'\s+', ' ', s)
+    return s
+
+
+def main():
+    parser = argparse.ArgumentParser(description='IDP: PDF to text via Gemini, verify against expected file.')
+    parser.add_argument('--pdf', type=Path, default=DEFAULT_PDF, help='Input PDF path')
+    parser.add_argument('--expected', type=Path, default=DEFAULT_EXPECTED, help='Expected text file path')
+    parser.add_argument('--model', type=str, default=os.environ.get('IDP_MODEL', DEFAULT_MODEL), help='LiteLLM model')
+    parser.add_argument('--temperature', type=float, default=0.0, help='Sampling temperature')
+    args = parser.parse_args()
+
+    api_key = os.environ.get('GEMINI_API_KEY')
+    if not api_key:
+        print('Error: GEMINI_API_KEY environment variable is not set.', file=sys.stderr)
+        sys.exit(2)
+
+    if not args.pdf.exists():
+        print(f'Error: PDF not found: {args.pdf}', file=sys.stderr)
+        sys.exit(2)
+    if not args.expected.exists():
+        print(f'Error: Expected file not found: {args.expected}', file=sys.stderr)
+        sys.exit(2)
+
+    pdf_bytes = args.pdf.read_bytes()
+    encoded = base64.b64encode(pdf_bytes).decode('utf-8')
+    base64_url = f'data:application/pdf;base64,{encoded}'
+
+    file_content = [
+        {'type': 'text', 'text': IDP_PROMPT},
+        {'type': 'file', 'file': {'file_data': base64_url}},
+    ]
+
+    try:
+        response = completion(
+            model=args.model,
+            messages=[{'role': 'user', 'content': file_content}],
+            temperature=args.temperature,
+        )
+    except Exception as e:
+        print(f'LiteLLM request failed: {e}', file=sys.stderr)
+        sys.exit(1)
+
+    content = response.choices[0].message.content
+    content = content.strip()
+    if content.startswith('```'):
+        content = re.sub(r'^```\w*\n?', '', content)
+        content = re.sub(r'\n?```\s*$', '', content)
+    raw = json.loads(content)
+
+    # Inject model and configuration so response matches schema
+    config_parts = [f'temperature={args.temperature}']
+    payload = {
+        'transcription': raw.get('transcription', ''),
+        'confidence_score': raw.get('confidence_score', 0.0),
+        'confidence_label': raw.get('confidence_label', 'medium'),
+        'model': args.model,
+        'configuration': ', '.join(config_parts),
+    }
+    if 'notes' in raw and raw['notes']:
+        payload['notes'] = raw['notes']
+
+    schema = load_schema()
+    try:
+        jsonschema.validate(instance=payload, schema=schema)
+    except jsonschema.ValidationError as e:
+        print(f'Schema validation failed: {e}', file=sys.stderr)
+        sys.exit(1)
+
+    expected_text = args.expected.read_text(encoding='utf-8')
+    expected_norm = normalize_text(expected_text)
+    actual_norm = normalize_text(payload['transcription'])
+
+    if expected_norm == actual_norm:
+        print('PASS: Transcription agrees with expected text.')
+        print(f'  Confidence: {payload["confidence_label"]} ({payload["confidence_score"]})')
+        sys.exit(0)
+    else:
+        print('FAIL: Transcription does not agree with expected text.')
+        print('  Expected (normalized):', repr(expected_norm[:200]))
+        print('  Actual (normalized):  ', repr(actual_norm[:200]))
+        sys.exit(1)
+
+
+if __name__ == '__main__':
+    main()
