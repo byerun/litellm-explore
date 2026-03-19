@@ -17,6 +17,26 @@ export GEMINI_API_KEY=your-key-here
 python idp-gemini-test.py
 ```
 
-Optional: `--pdf`, `--expected`, `--model`, `--temperature`. Exit code 0 on match, 1 on mismatch or API error, 2 on missing env or missing files.
+## Optional Arguments
 
-JSON output: by default writes the validated transcription response to `idp-last-response.json` next to the script. Use `--out-json /path/file.json` to change it.
+All flags below override the script defaults.
+
+`--pdf` : Input PDF path (default: `./test-1.pdf`).
+
+`--expected` : Expected text file to compare against (default: `./test-1.txt`).
+
+`--model` : LiteLLM model name (default: `IDP_MODEL` env var if set, otherwise `gemini/gemini-2.5-flash`).
+
+`--temperature` : Sampling temperature as a float (default: `0.0`).
+
+`--out-json` : Where to write the validated transcription JSON (default: `./idp-last-response.json` next to the script).
+
+Text comparison is done after normalization (trimming and collapsing whitespace).
+
+Exit code is `0` on match, `1` on mismatch or API/schema errors, and `2` on missing `GEMINI_API_KEY` or missing input files.
+
+Example:
+
+```bash
+python idp-gemini-test.py --pdf ./test-1.pdf --expected ./test-1.txt --model gemini/gemini-2.5-flash --temperature 0.0 --out-json ./out.json
+```
