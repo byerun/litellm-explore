@@ -1,0 +1,10 @@
+= OCR Stress Test
+:pdf-theme: default
+
+== Small Font Test
+pass:[<font size="4">This is 4pt text. Can the OCR read this?</font>]
+
+pass:[<font size="2">This is 2pt text. Most standard OCRs will fail here.</font>]
+
+== Low Contrast Test
+pass:[<span style="color:#eeeeee;background-color:#ffffff">This is very light grey text (Hex #EEEEEE) on a white background.</span>]

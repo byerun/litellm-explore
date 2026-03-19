@@ -1,0 +1,8 @@
+{
+  "transcription": "OCR Stress Test\nSmall Font Test\nThis is 4pt text. Can the OCR read this?\nat standard OCRs will fail here.\nLow Contrast Test\nThis is very light grey text (Hex #EEEEEE) on a white background.\n1",
+  "confidence_score": 0.98,
+  "confidence_label": "high",
+  "model": "gemini/gemini-2.5-flash",
+  "configuration": "temperature=0.0, media_resolution=high",
+  "notes": "Transcribed exactly as provided in the OCR output. The line 'at standard OCRs will fail here.' is included as it appears in the provided text, even if it might be a partial transcription of the original image's small text."
+}
