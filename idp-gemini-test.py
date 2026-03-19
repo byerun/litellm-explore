@@ -47,6 +47,12 @@ def main():
     parser.add_argument('--expected', type=Path, default=DEFAULT_EXPECTED, help='Expected text file path')
     parser.add_argument('--model', type=str, default=os.environ.get('IDP_MODEL', DEFAULT_MODEL), help='LiteLLM model')
     parser.add_argument('--temperature', type=float, default=0.0, help='Sampling temperature')
+    parser.add_argument(
+        '--out-json',
+        type=Path,
+        default=SCRIPT_DIR / 'idp-last-response.json',
+        help='Write validated transcription JSON to this file',
+    )
     args = parser.parse_args()
 
     api_key = os.environ.get('GEMINI_API_KEY')
@@ -105,6 +111,11 @@ def main():
     except jsonschema.ValidationError as e:
         print(f'Schema validation failed: {e}', file=sys.stderr)
         sys.exit(1)
+
+    try:
+        args.out_json.write_text(json.dumps(payload, indent=2, ensure_ascii=True) + '\n', encoding='utf-8')
+    except OSError as e:
+        print(f'Warning: failed to write JSON output to {args.out_json}: {e}', file=sys.stderr)
 
     expected_text = args.expected.read_text(encoding='utf-8')
     expected_norm = normalize_text(expected_text)

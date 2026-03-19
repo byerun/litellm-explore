@@ -1,0 +1,7 @@
+{
+  "transcription": "Wankle rotary engine.",
+  "confidence_score": 1.0,
+  "confidence_label": "high",
+  "model": "gemini/gemini-2.5-flash",
+  "configuration": "temperature=0.0"
+}

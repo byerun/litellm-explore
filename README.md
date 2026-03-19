@@ -18,3 +18,5 @@ python idp-gemini-test.py
 ```
 
 Optional: `--pdf`, `--expected`, `--model`, `--temperature`. Exit code 0 on match, 1 on mismatch or API error, 2 on missing env or missing files.
+
+JSON output: by default writes the validated transcription response to `idp-last-response.json` next to the script. Use `--out-json /path/file.json` to change it.
