@@ -73,7 +73,10 @@ def main():
 
     file_content = [
         {'type': 'text', 'text': IDP_PROMPT},
-        {'type': 'file', 'file': {'file_data': base64_url}},
+        # 'detail': 'high' tells LiteLLM to request higher media resolution for
+        # this Gemini file part (maps to Gemini's MEDIA_RESOLUTION_HIGH),
+        # increasing token usage/cost vs 'detail': 'low'.
+        {'type': 'file', 'file': {'file_data': base64_url, 'detail': 'high'}},
     ]
 
     try:
@@ -94,7 +97,7 @@ def main():
     raw = json.loads(content)
 
     # Inject model and configuration so response matches schema
-    config_parts = [f'temperature={args.temperature}']
+    config_parts = [f'temperature={args.temperature}', 'media_resolution=high']
     payload = {
         'transcription': raw.get('transcription', ''),
         'confidence_score': raw.get('confidence_score', 0.0),
