@@ -49,6 +49,16 @@ def normalize_text(s):
     return s
 
 
+def infer_test_name(pdf_path: Path, expected_path: Path) -> str:
+    # Prefer the expected text's filename stem (e.g. 'test-2' from 'test-2.txt'),
+    # so the output JSON name stays aligned with the golden text.
+    if expected_path.stem:
+        return expected_path.stem
+    if pdf_path.stem:
+        return pdf_path.stem
+    return 'test'
+
+
 def main():
     parser = argparse.ArgumentParser(description='IDP: PDF to text via Gemini, verify against expected file.')
     parser.add_argument('--pdf', type=Path, default=DEFAULT_PDF, help='Input PDF path')
@@ -58,7 +68,7 @@ def main():
     parser.add_argument(
         '--out-json',
         type=Path,
-        default=SCRIPT_DIR / 'idp-last-response.json',
+        default=None,
         help='Write validated transcription JSON to this file',
     )
     parser.add_argument(
@@ -67,6 +77,9 @@ def main():
         help='If the model omits notes, set notes to a deterministic value (for exercising the field)',
     )
     args = parser.parse_args()
+    if args.out_json is None:
+        test_name = infer_test_name(args.pdf, args.expected)
+        args.out_json = SCRIPT_DIR / f'idp-{test_name}-response.json'
 
     api_key = os.environ.get('GEMINI_API_KEY')
     if not api_key:

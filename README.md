@@ -29,7 +29,7 @@ All flags below override the script defaults.
 
 `--temperature` : Sampling temperature as a float (default: `0.0`).
 
-`--out-json` : Where to write the validated transcription JSON (default: `./idp-last-response.json` next to the script).
+`--out-json` : Where to write the validated transcription JSON (default: `./idp-<test-name>-response.json` next to the script, derived from `--expected`).
 
 `--fill-missing-notes` : If the model omits the optional `notes` field, set it to a deterministic value so the saved JSON always includes `notes` (useful for exercising the field).
 

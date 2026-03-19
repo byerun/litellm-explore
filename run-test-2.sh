@@ -11,7 +11,7 @@ fi
 
 PDF_PATH="./test-2.pdf"
 EXPECTED_PATH="./test-2.txt"
-OUT_JSON="./idp-test-2-last-response.json"
+OUT_JSON="./idp-test-2-response.json"
 
 if [[ ! -f "$PDF_PATH" ]]; then
   echo "Error: PDF not found: $PDF_PATH" >&2

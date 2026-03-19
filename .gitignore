@@ -15,7 +15,6 @@ dist/
 build/
 
 # IDP output (local run artifact)
-idp-last-response.json
 
 # Environment / secrets
 .env

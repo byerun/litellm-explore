@@ -1,0 +1,8 @@
+{
+  "transcription": "OCR Stress Test\nSmall Font Test\nThis is 4pt text. Can the OCR read this?\nThis is even smaller 2pt text. Can you read this?\nLow Contrast Test\nThis is very light grey text (hex #EEEEEE) on a white background.\n1",
+  "confidence_score": 0.98,
+  "confidence_label": "high",
+  "model": "gemini/gemini-2.5-flash",
+  "configuration": "temperature=0.0, media_resolution=high",
+  "notes": "The 2pt text was extremely small but legible upon close inspection."
+}
